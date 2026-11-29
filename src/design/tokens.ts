@@ -1,0 +1,56 @@
+const COLORS = {
+  burgundy: '#961F35',
+  burgundyDark: '#731426',
+  burgundySoft: '#F8E7EA',
+  terracotta: '#B74732',
+  terracottaLight: '#D46853',
+  coral: '#F47750',
+  peach: '#FFD6C2',
+  peachSoft: '#FFE8DC',
+  ivory: '#FFF8F2',
+  creamSidebar: 'rgba(255, 250, 245, 0.88)',
+  glassCard: 'rgba(255, 252, 248, 0.78)',
+  glassBorder: 'rgba(255, 255, 255, 0.72)',
+  mint: '#E4F5E9',
+  mintText: '#1D6B42',
+  lavender: '#E5DDFB',
+  lavenderText: '#4F359B',
+  pastelBlue: '#DCEEFF',
+  pastelBlueText: '#1E5A96',
+  ink: '#2C1814',
+  inkMuted: '#6F554E',
+  inkSubtle: '#9A7E77',
+  warmBorder: 'rgba(183, 71, 50, 0.14)',
+  amberSoft: '#FFF2D6',
+  amberText: '#9C6200',
+  dangerSoft: '#FDE8EA',
+  dangerText: '#9E1D2F',
+} as const;
+
+export const DESIGN_TOKENS = {
+  colors: COLORS,
+  radii: {
+    card: '24px',
+    tile: '20px',
+    button: '14px',
+    pill: '9999px',
+  },
+  shadows: {
+    glass: '0 14px 38px -14px rgba(150, 31, 53, 0.14), 0 4px 16px -6px rgba(183, 71, 50, 0.08)',
+    floating: '0 22px 48px -18px rgba(115, 20, 38, 0.22)',
+    micGlow: '0 0 0 8px rgba(244, 119, 80, 0.18), 0 18px 40px -10px rgba(150, 31, 53, 0.45)',
+  },
+} as const;
+
+export const MODULE_ACCENTS = {
+  dashboard: { bg: COLORS.peachSoft, text: COLORS.terracotta },
+  assistant: { bg: COLORS.burgundySoft, text: COLORS.burgundy },
+  billing: { bg: COLORS.mint, text: COLORS.mintText },
+  catalog: { bg: COLORS.lavender, text: COLORS.lavenderText },
+  inventory: { bg: COLORS.pastelBlue, text: COLORS.pastelBlueText },
+  parties: { bg: COLORS.peach, text: COLORS.terracotta },
+  finance: { bg: COLORS.mint, text: COLORS.mintText },
+  gst: { bg: COLORS.lavender, text: COLORS.lavenderText },
+  reports: { bg: COLORS.pastelBlue, text: COLORS.pastelBlueText },
+  settings: { bg: COLORS.amberSoft, text: COLORS.amberText },
+} as const;

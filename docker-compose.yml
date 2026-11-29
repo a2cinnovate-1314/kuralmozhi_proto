@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:///./kuralmozhi_demo.db}
+      KURALMOZHI_SECRET_KEY: ${KURALMOZHI_SECRET_KEY:-kuralmozhi-dev-secret}
+      KURALMOZHI_CORS_ORIGINS: ${KURALMOZHI_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      LLM_PROVIDER: ${LLM_PROVIDER:-deterministic}
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-}
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["production"]
+    environment:
+      POSTGRES_DB: kuralmozhi
+      POSTGRES_USER: kuralmozhi
+      POSTGRES_PASSWORD: change_me_in_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - kuralmozhi_pgdata:/var/lib/postgresql/data
+
+volumes:
+  kuralmozhi_pgdata:
