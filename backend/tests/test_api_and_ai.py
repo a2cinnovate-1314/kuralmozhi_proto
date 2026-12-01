@@ -198,8 +198,11 @@ def test_8_render_deployment_config_helpers(client: TestClient):
     from app.core.config import _normalize_database_url
     from main import _normalize_cors_origins
 
-    assert _normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql://user:pass@host:5432/db"
+    assert _normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql+psycopg2://user:pass@host:5432/db"
+    assert _normalize_database_url("postgresql://user:pass@host:5432/db") == "postgresql+psycopg2://user:pass@host:5432/db"
+    assert _normalize_database_url("postgresql+psycopg2://user:pass@host:5432/db") == "postgresql+psycopg2://user:pass@host:5432/db"
     assert _normalize_database_url("sqlite:///./demo.db") == "sqlite:///./demo.db"
+    assert _normalize_database_url("   ").startswith("sqlite:///")
     assert _normalize_cors_origins("kuralmozhi-web.onrender.com,http://localhost:5173/") == [
         "https://kuralmozhi-web.onrender.com",
         "http://localhost:5173",

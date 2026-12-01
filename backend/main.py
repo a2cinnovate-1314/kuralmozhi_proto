@@ -10,11 +10,14 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+import logging
+import time
 from typing import Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import OperationalError
 
 from app.api.v1.router import api_v1
 from app.core.config import settings
@@ -23,12 +26,33 @@ from app.database.session import Base, SessionLocal, engine
 import app.models.business_models  # noqa: F401
 from tts_providers import SUPPORTED_FEMALE_VOICES, TTSEngineRouter
 
+logger = logging.getLogger("kuralmozhi.startup")
+
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    with SessionLocal() as db:
-        ensure_demo_seeded(db)
+    max_attempts = 3
+    for attempt in range(1, max_attempts + 1):
+        try:
+            Base.metadata.create_all(bind=engine)
+            with SessionLocal() as db:
+                ensure_demo_seeded(db)
+            logger.info("Database initialized and demo data verified.")
+            break
+        except OperationalError as exc:
+            logger.warning(
+                "Database startup attempt %d/%d failed: %s",
+                attempt,
+                max_attempts,
+                exc,
+            )
+            if attempt == max_attempts:
+                logger.exception("Database unavailable after retries during startup.")
+                raise
+            time.sleep(1.5)
+        except Exception:
+            logger.exception("Unexpected error during application startup.")
+            raise
     yield
 
 

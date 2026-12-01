@@ -10,8 +10,12 @@ DEFAULT_SQLITE_PATH = (BASE_DIR / "kuralmozhi_demo.db").as_posix()
 
 def _normalize_database_url(raw_url: str) -> str:
     cleaned = raw_url.strip()
+    if not cleaned:
+        return f"sqlite:///{DEFAULT_SQLITE_PATH}"
     if cleaned.startswith("postgres://"):
-        return "postgresql://" + cleaned[len("postgres://"):]
+        return "postgresql+psycopg2://" + cleaned[len("postgres://"):]
+    if cleaned.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + cleaned[len("postgresql://"):]
     return cleaned
 
 
