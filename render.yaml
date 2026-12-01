@@ -9,7 +9,9 @@ services:
     name: kuralmozhi-api
     runtime: python
     rootDir: backend
+    branch: main
     plan: free
+    autoDeployTrigger: commit
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v1/health
@@ -32,7 +34,8 @@ services:
   - type: web
     name: kuralmozhi-web
     runtime: static
-    plan: free
+    branch: main
+    autoDeployTrigger: commit
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     routes:
@@ -46,4 +49,4 @@ services:
         fromService:
           type: web
           name: kuralmozhi-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
