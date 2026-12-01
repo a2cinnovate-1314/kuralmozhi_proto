@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any, Dict, List
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.repositories.business_repo import SQLBusinessRepository
@@ -689,6 +690,9 @@ def ensure_demo_seeded(db: Session) -> None:
     existing = repo.list_business_ids()
     if existing:
         return
-    for snap in create_all_demo_snapshots():
-        repo.save_snapshot(snap, commit=False)
-    db.commit()
+    try:
+        for snap in create_all_demo_snapshots():
+            repo.save_snapshot(snap, commit=False)
+        db.commit()
+    except IntegrityError:
+        db.rollback()

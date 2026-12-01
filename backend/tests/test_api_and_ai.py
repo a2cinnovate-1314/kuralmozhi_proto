@@ -192,3 +192,18 @@ def test_7_global_ui_actions_and_petrol_fuel_mapping(client: TestClient):
     assert pet["status"] == "confirm"
     assert "Fuel" in pet["confirmationSummary"]
     assert any(a.get("field") == "category" and a.get("value") == "Fuel" for a in pet["ui_actions"])
+
+
+def test_8_render_deployment_config_helpers(client: TestClient):
+    from app.core.config import _normalize_database_url
+    from main import _normalize_cors_origins
+
+    assert _normalize_database_url("postgres://user:pass@host:5432/db") == "postgresql://user:pass@host:5432/db"
+    assert _normalize_database_url("sqlite:///./demo.db") == "sqlite:///./demo.db"
+    assert _normalize_cors_origins("kuralmozhi-web.onrender.com,http://localhost:5173/") == [
+        "https://kuralmozhi-web.onrender.com",
+        "http://localhost:5173",
+    ]
+    vh = client.get("/api/voice/health")
+    assert vh.status_code == 200
+    assert vh.json()["default_tamil_voice"] == "ta-IN-PallaviNeural"

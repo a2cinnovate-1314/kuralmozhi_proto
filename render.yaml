@@ -1,0 +1,49 @@
+databases:
+  - name: kuralmozhi-db
+    databaseName: kuralmozhi
+    user: kuralmozhi
+    plan: free
+
+services:
+  - type: web
+    name: kuralmozhi-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kuralmozhi-db
+          property: connectionString
+      - key: KURALMOZHI_SECRET_KEY
+        generateValue: true
+      - key: KURALMOZHI_CORS_ORIGIN_REGEX
+        value: ^https://kuralmozhi.*\.onrender\.com$
+      - key: KURALMOZHI_CORS_ORIGINS
+        value: http://localhost:5173,http://127.0.0.1:5173
+      - key: LLM_PROVIDER
+        value: deterministic
+
+  - type: web
+    name: kuralmozhi-web
+    runtime: static
+    plan: free
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: kuralmozhi-api
+          property: host

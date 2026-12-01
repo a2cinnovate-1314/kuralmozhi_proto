@@ -80,6 +80,42 @@ npm run build
 
 ---
 
+## Deploying to GitHub & Render (Blueprint / Without Docker Compose)
+
+### 1. Push to Hackathon GitHub Repository (`a2cinnovate-1314/kuralmozhi_proto`)
+
+`origin` currently points to `https://github.com/CHANDRUB2023/kuralmozhi_a2c.git`. To push safely without overwriting `origin`:
+
+```powershell
+git remote add hackathon https://github.com/a2cinnovate-1314/kuralmozhi_proto.git
+git push -u hackathon main
+```
+
+### 2. Deploy via Render Blueprint (`render.yaml`)
+
+1. Sign in to [Render](https://render.com) → **New + → Blueprint**.
+2. Connect GitHub repository `a2cinnovate-1314/kuralmozhi_proto` (`main` branch).
+3. Render automatically provisions from [render.yaml](render.yaml):
+   - **PostgreSQL (`kuralmozhi-db`)** — persistent managed PostgreSQL (auto-seeded once with the 4 isolated demo businesses on startup).
+   - **Backend Web Service (`kuralmozhi-api`)**
+     - Root Directory: `backend`
+     - Build Command: `pip install -r requirements.txt`
+     - Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+     - Health Check Path: `/api/v1/health`
+     - Env Vars: `DATABASE_URL` (linked), `KURALMOZHI_SECRET_KEY` (generated), `KURALMOZHI_CORS_ORIGIN_REGEX=^https://kuralmozhi.*\.onrender\.com$`, `KURALMOZHI_CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`, `LLM_PROVIDER=deterministic`
+   - **Frontend Static Site (`kuralmozhi-web`)**
+     - Build Command: `npm ci && npm run build`
+     - Publish Directory: `dist`
+     - Rewrite Rule: `/*` → `/index.html` (also mirrored in `public/_redirects`)
+     - Env Var: `VITE_API_BASE_URL` (auto-linked from `kuralmozhi-api` host)
+
+### Database Persistence Note (PostgreSQL vs SQLite on Render)
+
+- **PostgreSQL (Recommended on Render)**: Configured via `DATABASE_URL` in `render.yaml` (`postgres://` URLs are automatically normalized to `postgresql://` by `backend/app/core/config.py`). Persists demo updates across deploys and restarts.
+- **SQLite Ephemeral Disk Limitation**: If you deploy `kuralmozhi-api` without `DATABASE_URL`, SQLite (`kuralmozhi_demo.db`) lives on Render's ephemeral filesystem and resets on every service restart/redeploy.
+
+---
+
 ## Known Limitations & Production Requirements
 
 1. **Browser Speech Recognition**: Requires Chrome or Edge with microphone permission and internet connectivity; unsupported browsers fall back to manual text command entry.

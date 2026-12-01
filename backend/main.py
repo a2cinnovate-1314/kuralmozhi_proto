@@ -39,9 +39,22 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def _normalize_cors_origins(raw: str) -> list[str]:
+    origins: list[str] = []
+    for item in raw.split(","):
+        val = item.strip().rstrip("/")
+        if not val:
+            continue
+        if "://" not in val:
+            val = f"https://{val}"
+        origins.append(val)
+    return origins
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+    allow_origins=_normalize_cors_origins(settings.cors_origins),
+    allow_origin_regex=settings.cors_origin_regex.strip() or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

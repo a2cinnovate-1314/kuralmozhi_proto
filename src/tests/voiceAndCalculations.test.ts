@@ -11,6 +11,7 @@ import { pickBestTranscriptAlternative, processVoiceCommand } from '../voice/int
 import { currencyToTamilSpeech, normalizeForNeuralTTS } from '../voice/tamilSpeechNormalizer';
 import { MODULE_REGISTRY } from '../config/moduleRegistry';
 import { isValidUIAction } from '../voice/uiActionEngine';
+import { resolveApiUrl } from '../config/api';
 import { useAppStore } from '../store/useAppStore';
 
 describe('KURALMOZHI Universal Engine & Voice Pipeline', () => {
@@ -98,6 +99,10 @@ describe('KURALMOZHI Universal Engine & Voice Pipeline', () => {
     expect(isValidUIAction({ type: 'NAVIGATE_TO_MODULE', module: 'sales_billing' })).toBe(true);
     expect(isValidUIAction({ type: 'EXEC_ARBITRARY_JS' })).toBe(false);
     expect(isValidUIAction(null)).toBe(false);
+    expect(resolveApiUrl('/api/v1/health')).toBe('/api/v1/health');
+    expect(resolveApiUrl('https://kuralmozhi-api.onrender.com/api/v1/health')).toBe(
+      'https://kuralmozhi-api.onrender.com/api/v1/health',
+    );
   });
 
   it('executes full multi-step voice billing, cross-module resume, and all global UI commands', () => {

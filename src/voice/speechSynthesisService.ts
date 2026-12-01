@@ -1,3 +1,4 @@
+import { resolveApiUrl } from '../config/api';
 import type { LanguageCode } from '../types/business';
 import { normalizeForNeuralTTS } from './tamilSpeechNormalizer';
 
@@ -124,7 +125,7 @@ class NeuralBackendTTSProvider implements ITTSProvider {
 
   private resolveBaseUrl(customEndpoint?: string): string {
     const trimmed = customEndpoint?.trim();
-    if (!trimmed) return '/api/voice';
+    if (!trimmed) return resolveApiUrl('/api/voice');
     return trimmed.replace(/\/synthesize\/?$/, '').replace(/\/$/, '');
   }
 
@@ -324,7 +325,7 @@ class SpeechSynthesisCoordinator {
   }
 
   async checkBackendHealth(endpointBase?: string): Promise<BackendVoiceHealth> {
-    const base = (endpointBase?.trim() || '/api/voice').replace(/\/synthesize\/?$/, '').replace(/\/$/, '');
+    const base = (endpointBase?.trim() || resolveApiUrl('/api/voice')).replace(/\/synthesize\/?$/, '').replace(/\/$/, '');
     try {
       const res = await fetch(`${base}/health`, { method: 'GET' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -361,7 +362,7 @@ class SpeechSynthesisCoordinator {
   }
 
   async fetchBackendVoices(endpointBase?: string): Promise<BackendVoiceDescriptor[]> {
-    const base = (endpointBase?.trim() || '/api/voice').replace(/\/synthesize\/?$/, '').replace(/\/$/, '');
+    const base = (endpointBase?.trim() || resolveApiUrl('/api/voice')).replace(/\/synthesize\/?$/, '').replace(/\/$/, '');
     try {
       const res = await fetch(`${base}/available`);
       if (!res.ok) return [];

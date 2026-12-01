@@ -1,3 +1,4 @@
+import { getApiBaseUrl, resolveApiUrl } from '../config/api';
 import { kuralDb } from '../db/kuralDb';
 import { createAllDemoSnapshots, createFreshDemoSnapshotById } from '../data/demoSeed';
 import type { BusinessSnapshot } from '../types/business';
@@ -181,7 +182,7 @@ export class ApiRepository implements IBusinessRepository {
 }
 
 export const demoRepository = new DemoRepository();
-export const apiRepository = new ApiRepository('');
+export const apiRepository = new ApiRepository(getApiBaseUrl());
 
 export async function resolveAuthoritativeRepository(): Promise<{
   repository: IBusinessRepository;
@@ -189,8 +190,8 @@ export async function resolveAuthoritativeRepository(): Promise<{
 }> {
   try {
     const ctrl = new AbortController();
-    const timer = window.setTimeout(() => ctrl.abort(), 1600);
-    const res = await fetch('/api/v1/health', { signal: ctrl.signal });
+    const timer = window.setTimeout(() => ctrl.abort(), 3000);
+    const res = await fetch(resolveApiUrl('/api/v1/health'), { signal: ctrl.signal });
     window.clearTimeout(timer);
     if (res.ok) {
       return { repository: apiRepository, backendOnline: true };

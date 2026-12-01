@@ -7,10 +7,31 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Node & Frontend Build
+node_modules/
+dist/
+dist-ssr/
 *.local
+
+# Environment Secrets
+.env
+.env.*
+!.env.example
+
+# Python Virtual Environments & Caches
+backend/.venv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local SQLite Databases & Archives
+*.db
+*.sqlite
+*.sqlite3
+backend/kuralmozhi_demo.db
+*.zip
 
 # Editor directories and files
 .vscode/*
